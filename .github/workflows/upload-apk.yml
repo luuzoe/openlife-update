@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: APK download URL
+        description: APK part URLs space-separated in order
         required: true
       tag:
         description: Release tag
@@ -14,10 +14,17 @@ jobs:
   upload:
     runs-on: ubuntu-latest
     steps:
-      - name: Download APK
-        run: curl -fL --retry 3 -o OpenLife.apk "${{ inputs.url }}"
-      - name: Verify size
-        run: ls -la OpenLife.apk && file OpenLife.apk
+      - name: Download and join APK parts
+        run: |
+          i=0
+          for u in ${{ inputs.url }}; do
+            i=$((i+1))
+            curl -fL --retry 3 -o part-$i "$u"
+          done
+          ls -la part-*
+          cat $(ls part-* | sort -V) > OpenLife.apk
+          ls -la OpenLife.apk
+          file OpenLife.apk
       - name: Upload to release
         env:
           GH_TOKEN: ${{ github.token }}
