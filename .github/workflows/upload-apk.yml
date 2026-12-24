@@ -1,0 +1,24 @@
+name: upload-apk
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: APK download URL
+        required: true
+      tag:
+        description: Release tag
+        required: true
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK
+        run: curl -fL --retry 3 -o OpenLife.apk "${{ inputs.url }}"
+      - name: Verify size
+        run: ls -la OpenLife.apk && file OpenLife.apk
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" OpenLife.apk --clobber --repo "${{ github.repository }}"
